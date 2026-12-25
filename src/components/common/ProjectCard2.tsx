@@ -1,4 +1,5 @@
 import React from "react";
+import { useNavigation } from "@/context/NavigationContext";
 
 interface ProjectCard2Props {
     year: number;
@@ -8,7 +9,22 @@ interface ProjectCard2Props {
 }
 
 const ProjectCard2: React.FC<ProjectCard2Props> = ({ year, title, tags, link }) => {
+    const { navigateTo } = useNavigation();
+
+    const handleInternalClick = (
+        e: React.MouseEvent<HTMLAnchorElement>,
+        url: string
+    ) => {
+        if (url === "/atithi-app" && !e.metaKey && !e.ctrlKey && !e.shiftKey) {
+            e.preventDefault();
+            navigateTo("atithi-app");
+        }
+    };
+
     const getDomain = (url: string) => {
+        if (url.startsWith("/")) {
+            return url;
+        }
         try {
             return new URL(url).hostname;
         } catch {
@@ -25,6 +41,18 @@ const ProjectCard2: React.FC<ProjectCard2Props> = ({ year, title, tags, link }) 
     };
 
     const renderLink = (url: string) => {
+        if (url.startsWith("/")) {
+            return (
+                <a
+                    href={url}
+                    onClick={(e) => handleInternalClick(e, url)}
+                    className="text-sm text-gray-400 hover:text-teal-400 transition-colors duration-200 inline-flex items-start gap-1"
+                >
+                    <span>{url}</span>
+                    <span className="inline-block transform group-hover:translate-x-1 transition-transform duration-200">↗</span>
+                </a>
+            );
+        }
         if (isGithubLink(url)) {
             return (
                 <a 
@@ -59,11 +87,13 @@ const ProjectCard2: React.FC<ProjectCard2Props> = ({ year, title, tags, link }) 
 
     const renderMobileTitle = (url?: string) => {
         if (url) {
+            const isInternal = url.startsWith("/");
             return (
                 <a 
                     href={url}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                    target={isInternal ? undefined : "_blank"}
+                    rel={isInternal ? undefined : "noopener noreferrer"}
+                    onClick={(e) => handleInternalClick(e, url)}
                     className="text-white hover:text-teal-400 transition-colors duration-200"
                 >
                     <span className="mr-2">{title}</span>

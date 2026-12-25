@@ -1,6 +1,17 @@
-# Proxy the whole weather-dashboard app
+# SPA fallback redirects
 [[redirects]]
   from = "/all-projects"
   to = "/"
   status = 200
   force = true
+
+[[redirects]]
+  from = "/atithi-app"
+  to = "/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

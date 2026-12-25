@@ -1,5 +1,6 @@
 import React from "react";
 import ResponsiveImage from "./ResponsiveImage";
+import { useNavigation } from "@/context/NavigationContext";
 
 interface ProjectCardProps {
     image: {
@@ -21,6 +22,13 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
     tags,
     link
 }) => {
+    const { navigateTo } = useNavigation();
+    const isAtithiInternalRoute = link === "/atithi-app";
+
+    const imageClassName = isAtithiInternalRoute
+        ? "w-full max-h-56 object-contain bg-[#0b1120] rounded-lg"
+        : "w-full h-auto rounded-lg";
+
     const CardContent = () => (
         <>
             <h3 className="text-xl font-bold text-white mb-3 group-hover:text-teal-400 transition-colors duration-200 flex items-center gap-2">
@@ -43,7 +51,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
                 <ResponsiveImage
                     sources={image}
                     alt={title}
-                    className="w-full h-auto rounded-lg"
+                    className={imageClassName}
                     usePicture={true}
                 />
             </div>
@@ -60,11 +68,19 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
         </>
     );
 
+    const handleInternalClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+        if (isAtithiInternalRoute && !e.metaKey && !e.ctrlKey && !e.shiftKey) {
+            e.preventDefault();
+            navigateTo("atithi-app");
+        }
+    };
+
     const CardWrapper = ({ children }: { children: React.ReactNode }) => {
         if (link) {
             return (
                 <a
                     href={link}
+                    onClick={handleInternalClick}
                     className="block group"
                 >
                     {children}
@@ -95,7 +111,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
                                 <ResponsiveImage
                                     sources={image}
                                     alt={title}
-                                    className="w-full h-auto rounded-lg"
+                                    className={imageClassName}
                                     usePicture={true}
                                 />
                             </div>

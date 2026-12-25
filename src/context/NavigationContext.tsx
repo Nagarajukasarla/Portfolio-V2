@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 
-type Route = 'home' | 'all-projects';
+type Route = 'home' | 'all-projects' | 'atithi-app';
 
 interface NavigationContextType {
     currentRoute: Route;
@@ -9,10 +9,31 @@ interface NavigationContextType {
 
 const NavigationContext = createContext<NavigationContextType | undefined>(undefined);
 
+const getRouteFromPathname = (pathname: string): Route => {
+    const normalizedPath = pathname.replace(/\/+$/, '') || '/';
+    if (normalizedPath === '/atithi-app') {
+        return 'atithi-app';
+    }
+    if (normalizedPath === '/all-projects') {
+        return 'all-projects';
+    }
+    return 'home';
+};
+
+const getPathFromRoute = (route: Route): string => {
+    if (route === 'atithi-app') {
+        return '/atithi-app';
+    }
+    if (route === 'all-projects') {
+        return '/all-projects';
+    }
+    return '/';
+};
+
 export const NavigationProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-    // Initialize state based on current URL
+    // Initialize state based on current URL pathname (preserving UTM query strings)
     const getInitialRoute = (): Route => {
-        return window.location.pathname === '/all-projects' ? 'all-projects' : 'home';
+        return getRouteFromPathname(window.location.pathname);
     };
 
     const [currentRoute, setCurrentRoute] = useState<Route>(getInitialRoute());
@@ -20,7 +41,7 @@ export const NavigationProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     // Handle browser back/forward buttons
     useEffect(() => {
         const handlePopState = () => {
-            setCurrentRoute(window.location.pathname === '/all-projects' ? 'all-projects' : 'home');
+            setCurrentRoute(getRouteFromPathname(window.location.pathname));
         };
 
         window.addEventListener('popstate', handlePopState);
@@ -30,8 +51,9 @@ export const NavigationProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     const navigateTo = (route: Route) => {
         setCurrentRoute(route);
         // Update URL without page reload
-        const path = route === 'home' ? '/' : '/all-projects';
+        const path = getPathFromRoute(route);
         window.history.pushState({}, '', path);
+        window.scrollTo({ top: 0, behavior: 'auto' });
     };
 
     return (

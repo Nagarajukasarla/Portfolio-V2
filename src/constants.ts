@@ -1,3 +1,5 @@
+import atithiPhoneStep1 from "@/assets/images/atithi/atithi-phone-step1.png";
+
 export const MyInfo = {
     NAME: "Nagaraju Kasarla",
     EMAIL: "nagarajukasarla79@gmail.com",
@@ -47,6 +49,20 @@ export const SERVICES = [
 ];
 
 export const PROJECTS = [
+    {
+        image: {
+            small: atithiPhoneStep1,
+            medium: atithiPhoneStep1,
+            large: atithiPhoneStep1,
+            default: atithiPhoneStep1,
+        },
+        title: "Atithi — Hostel & PG Management App",
+        description:
+            "Android mobile platform for hostel and PG owners to manage monthly residents, daily stays, floor & bed availability, rent dues, and QR guest self-registration.",
+        tags: ["Android", "React Native", "TypeScript", "Hostel & PG"],
+        link: "/atithi-app",
+        year: 2026,
+    },
     {
         image: {
             small: "https://raw.githubusercontent.com/Nagarajukasarla/weather-dashboard/master/src/assets/screenshots/Mapview.png",

@@ -34,4 +34,12 @@
       <image:caption>Portfolio projects by Nagaraju Kasarla</image:caption>
     </image:image>
   </url>
+
+  <!-- Atithi App Landing Page -->
+  <url>
+    <loc>https://nagarajukasarla.me/atithi-app</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
 </urlset>
