@@ -7,120 +7,11 @@ import {
     ATITHI_CONTACT_PHONE_DISPLAY,
     ATITHI_CONTACT_PHONE_TEL,
     ATITHI_DOWNLOAD_URL,
-    ATITHI_FEATURES,
     ATITHI_ONBOARDING_STEPS,
     ATITHI_PLANS,
     ATITHI_STATS,
     SIGNUP_SCREENS,
-    type AtithiFeatureIconKey,
 } from "@/data/atithiApp";
-
-const FeatureIcon: React.FC<{ icon: AtithiFeatureIconKey }> = ({ icon }) => {
-    switch (icon) {
-        case "residents":
-            return (
-                <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth={1.8}
-                    className="w-5 h-5"
-                    aria-hidden="true"
-                >
-                    <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"
-                    />
-                </svg>
-            );
-        case "daily":
-            return (
-                <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth={1.8}
-                    className="w-5 h-5"
-                    aria-hidden="true"
-                >
-                    <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
-                    />
-                </svg>
-            );
-        case "rooms":
-            return (
-                <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth={1.8}
-                    className="w-5 h-5"
-                    aria-hidden="true"
-                >
-                    <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0h6"
-                    />
-                </svg>
-            );
-        case "onboarding":
-            return (
-                <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth={1.8}
-                    className="w-5 h-5"
-                    aria-hidden="true"
-                >
-                    <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
-                    />
-                </svg>
-            );
-        case "payments":
-            return (
-                <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth={1.8}
-                    className="w-5 h-5"
-                    aria-hidden="true"
-                >
-                    <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"
-                    />
-                </svg>
-            );
-        case "qr":
-            return (
-                <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth={1.8}
-                    className="w-5 h-5"
-                    aria-hidden="true"
-                >
-                    <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"
-                    />
-                </svg>
-            );
-    }
-};
 
 const DownloadIcon: React.FC<{ className?: string }> = ({
     className = "w-5 h-5",
@@ -498,10 +389,9 @@ const AtithiApp: React.FC = () => {
                                     </span>
                                 </h1>
                                 <p className="text-sm sm:text-lg text-slate-300 max-w-2xl leading-relaxed">
-                                    Manage monthly residents, daily stays, room &
-                                    bed availability, rent dues, and QR
-                                    self-registration — all from one fast Android
-                                    app built for Indian hostel & PG owners.
+                                    Manage  residents, room &
+                                    bed availability, dues, and QR
+                                    self-registration — all from one app.
                                 </p>
                             </div>
 
@@ -647,64 +537,6 @@ const AtithiApp: React.FC = () => {
                     </div>
                 </section>
 
-                {/* D. Features Grid (6 Core Modules) */}
-                <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
-                    <RevealItem>
-                        <div className="max-w-2xl mb-8 sm:mb-10">
-                            <span className="text-xs font-semibold uppercase tracking-widest text-teal-300">
-                                Everything Built In
-                            </span>
-                            <h2 className="text-2xl sm:text-4xl font-bold text-white mt-1">
-                                Built for Real Hostel & PG Operations
-                            </h2>
-                            <p className="text-sm sm:text-base text-slate-300 mt-2">
-                                From Aadhaar resident check-in and daily guest
-                                stays to floor-wise bed availability and UPI
-                                receipts — every daily desk workflow in one app.
-                            </p>
-                        </div>
-                    </RevealItem>
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
-                        {ATITHI_FEATURES.map((feature, index) => (
-                            <RevealItem
-                                key={feature.id}
-                                delayMs={index * 70}
-                                className="h-full"
-                            >
-                                <div className="service-card group relative rounded-2xl p-6 h-full transition-all duration-300 hover:scale-[1.01] hover:border-indigo-400/40 overflow-hidden">
-                                    {/* Subtle top-border glow on hover */}
-                                    <div
-                                        aria-hidden="true"
-                                        className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-indigo-400/70 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-                                    />
-
-                                    <div className="w-10 h-10 rounded-xl bg-[#4F46E5]/20 border border-indigo-400/30 text-indigo-300 flex items-center justify-center mb-4">
-                                        <FeatureIcon icon={feature.icon} />
-                                    </div>
-
-                                    <h3 className="text-lg sm:text-xl font-bold title-and-tag-text mb-2.5">
-                                        {feature.title}
-                                    </h3>
-                                    <p className="service-description text-sm leading-relaxed mb-4">
-                                        {feature.description}
-                                    </p>
-                                    <div className="flex flex-wrap gap-2">
-                                        {feature.tags.map((tag) => (
-                                            <span
-                                                key={tag}
-                                                className="title-and-tag-text tag-style font-semibold text-xs px-3 py-1 rounded-full"
-                                            >
-                                                {tag}
-                                            </span>
-                                        ))}
-                                    </div>
-                                </div>
-                            </RevealItem>
-                        ))}
-                    </div>
-                </section>
-
                 {/* E. Interactive App Screen Tour */}
                 <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16">
                     <RevealItem>
@@ -719,9 +551,8 @@ const AtithiApp: React.FC = () => {
                                         <h2 className="text-2xl sm:text-3xl font-bold text-white mt-1">
                                             Explore Every Screen
                                         </h2>
-                                        <p className="text-sm sm:text-base text-slate-300 mt-2">
-                                            Tap a module below to preview real
-                                            screens from the Atithi Android app.
+                                        <p className="text-sm sm:text-base text-slate-300 mt-1.5">
+                                            Swipe or tap a module to preview.
                                         </p>
                                     </div>
 
@@ -759,7 +590,7 @@ const AtithiApp: React.FC = () => {
                                     </div>
 
                                     {/* Active Screen Details */}
-                                    <div className="rounded-2xl border border-white/10 bg-[#0f1624]/60 p-5 space-y-3">
+                                    <div className="rounded-2xl border border-white/10 bg-[#0f1624]/60 p-4 sm:p-5 space-y-2.5">
                                         <div className="flex items-center justify-between gap-2">
                                             <h3 className="text-lg sm:text-xl font-bold text-white">
                                                 {activeTourScreen.title}
@@ -772,7 +603,7 @@ const AtithiApp: React.FC = () => {
                                             {activeTourScreen.caption}
                                         </p>
                                         {activeTourScreen.highlights && (
-                                            <ul className="space-y-2 pt-1">
+                                            <ul className="space-y-1.5 pt-0.5">
                                                 {activeTourScreen.highlights.map(
                                                     (highlight) => (
                                                         <li
@@ -800,6 +631,7 @@ const AtithiApp: React.FC = () => {
                                         floating={false}
                                         variant="tour"
                                         showTabs={false}
+                                        showCaption={false}
                                     />
                                 </div>
                             </div>

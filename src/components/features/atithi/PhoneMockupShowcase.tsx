@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import type { AtithiScreenItem } from "@/data/atithiApp";
 
 interface PhoneMockupShowcaseProps {
@@ -8,6 +8,7 @@ interface PhoneMockupShowcaseProps {
     floating?: boolean;
     variant?: "signup" | "tour";
     showTabs?: boolean;
+    showCaption?: boolean;
 }
 
 const PhoneMockupShowcase: React.FC<PhoneMockupShowcaseProps> = ({
@@ -17,17 +18,212 @@ const PhoneMockupShowcase: React.FC<PhoneMockupShowcaseProps> = ({
     floating = true,
     variant = "signup",
     showTabs = true,
+    showCaption = true,
 }) => {
     const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
+    const [isDragging, setIsDragging] = useState(false);
 
-    const activeScreen =
-        screens.find((screen) => screen.id === activeScreenId) ?? screens[0];
+    const trackRef = useRef<HTMLDivElement | null>(null);
+    const activeIndex = Math.max(
+        0,
+        screens.findIndex((screen) => screen.id === activeScreenId)
+    );
+    const activeScreen = screens[activeIndex] ?? screens[0];
+
+    const lastSyncedIdRef = useRef<string>(activeScreen?.id ?? "");
+    const activeIndexRef = useRef<number>(activeIndex);
+    activeIndexRef.current = activeIndex;
+
+    const programmaticTargetIdxRef = useRef<number | null>(null);
+    const programmaticTimerRef = useRef<number | null>(null);
+
+    const dragStateRef = useRef({
+        isDown: false,
+        startX: 0,
+        startScrollLeft: 0,
+        moved: false,
+    });
+
+    const clearProgrammaticLock = useCallback(() => {
+        programmaticTargetIdxRef.current = null;
+        if (programmaticTimerRef.current !== null) {
+            window.clearTimeout(programmaticTimerRef.current);
+            programmaticTimerRef.current = null;
+        }
+    }, []);
+
+    const scrollToSlideIndex = useCallback(
+        (index: number, behavior: ScrollBehavior = "smooth") => {
+            const track = trackRef.current;
+            if (!track) return;
+            const slideWidth = track.clientWidth;
+            if (slideWidth <= 0) return;
+
+            const targetLeft = index * slideWidth;
+            if (Math.abs(track.scrollLeft - targetLeft) <= 2) {
+                clearProgrammaticLock();
+                return;
+            }
+
+            if (behavior === "smooth") {
+                programmaticTargetIdxRef.current = index;
+                if (programmaticTimerRef.current !== null) {
+                    window.clearTimeout(programmaticTimerRef.current);
+                }
+                programmaticTimerRef.current = window.setTimeout(() => {
+                    programmaticTargetIdxRef.current = null;
+                    programmaticTimerRef.current = null;
+                }, 700);
+            } else {
+                clearProgrammaticLock();
+            }
+
+            track.scrollTo({
+                left: index * slideWidth,
+                behavior,
+            });
+        },
+        [clearProgrammaticLock]
+    );
+
+    // Sync carousel scroll position when activeScreenId is changed via external buttons or dots
+    useEffect(() => {
+        if (!activeScreen) return;
+        const track = trackRef.current;
+        if (!track) return;
+
+        if (activeScreen.id !== lastSyncedIdRef.current) {
+            lastSyncedIdRef.current = activeScreen.id;
+            const slideWidth = track.clientWidth;
+            if (
+                slideWidth > 0 &&
+                Math.abs(track.scrollLeft - activeIndex * slideWidth) > 8
+            ) {
+                scrollToSlideIndex(activeIndex, "smooth");
+            }
+        }
+    }, [activeIndex, activeScreen, scrollToSlideIndex]);
+
+    // Keep current slide aligned across responsive viewport resizes
+    useEffect(() => {
+        const track = trackRef.current;
+        if (!track || typeof ResizeObserver === "undefined") return;
+
+        const observer = new ResizeObserver(() => {
+            const slideWidth = track.clientWidth;
+            if (slideWidth > 0) {
+                track.scrollTo({
+                    left: activeIndexRef.current * slideWidth,
+                    behavior: "auto",
+                });
+            }
+        });
+
+        observer.observe(track);
+        return () => observer.disconnect();
+    }, []);
+
+    useEffect(() => {
+        return () => {
+            clearProgrammaticLock();
+        };
+    }, [clearProgrammaticLock]);
 
     if (!activeScreen) {
         return null;
     }
 
     const isSignup = variant === "signup";
+
+    const handleSelectByIndex = (index: number) => {
+        const target = screens[index];
+        if (!target) return;
+        lastSyncedIdRef.current = target.id;
+        onSelectScreen(target.id);
+        scrollToSlideIndex(index, "smooth");
+    };
+
+    const handleTrackScroll = () => {
+        const track = trackRef.current;
+        if (!track) return;
+        const slideWidth = track.clientWidth;
+        if (slideWidth <= 0) return;
+
+        const nearestIdx = Math.max(
+            0,
+            Math.min(
+                screens.length - 1,
+                Math.round(track.scrollLeft / slideWidth)
+            )
+        );
+
+        if (programmaticTargetIdxRef.current !== null) {
+            if (
+                nearestIdx === programmaticTargetIdxRef.current &&
+                Math.abs(track.scrollLeft - nearestIdx * slideWidth) < 4
+            ) {
+                clearProgrammaticLock();
+            }
+            return;
+        }
+
+        const nearestScreen = screens[nearestIdx];
+        if (nearestScreen && nearestScreen.id !== activeScreen.id) {
+            lastSyncedIdRef.current = nearestScreen.id;
+            onSelectScreen(nearestScreen.id);
+        }
+    };
+
+    const handleMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
+        if (e.button !== 0) return;
+        const track = trackRef.current;
+        if (!track) return;
+
+        clearProgrammaticLock();
+        dragStateRef.current = {
+            isDown: true,
+            startX: e.clientX,
+            startScrollLeft: track.scrollLeft,
+            moved: false,
+        };
+        setIsDragging(true);
+    };
+
+    const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+        if (!dragStateRef.current.isDown) return;
+        const track = trackRef.current;
+        if (!track) return;
+
+        const dx = e.clientX - dragStateRef.current.startX;
+        if (Math.abs(dx) > 3) {
+            dragStateRef.current.moved = true;
+        }
+        track.scrollLeft = dragStateRef.current.startScrollLeft - dx;
+    };
+
+    const finishMouseDrag = () => {
+        if (!dragStateRef.current.isDown) return;
+        const didMove = dragStateRef.current.moved;
+        dragStateRef.current.isDown = false;
+        dragStateRef.current.moved = false;
+        setIsDragging(false);
+
+        if (!didMove) return;
+
+        const track = trackRef.current;
+        if (!track) return;
+        const slideWidth = track.clientWidth;
+        if (slideWidth <= 0) return;
+
+        const targetIdx = Math.max(
+            0,
+            Math.min(
+                screens.length - 1,
+                Math.round(track.scrollLeft / slideWidth)
+            )
+        );
+        handleSelectByIndex(targetIdx);
+    };
 
     return (
         <div className="flex flex-col items-center w-full">
@@ -41,7 +237,7 @@ const PhoneMockupShowcase: React.FC<PhoneMockupShowcaseProps> = ({
                     }
                     className="inline-flex flex-wrap justify-center gap-1 p-1 rounded-full bg-white/[0.06] border border-white/15 backdrop-blur-md shadow-lg mb-5 max-w-full"
                 >
-                    {screens.map((screen) => {
+                    {screens.map((screen, index) => {
                         const isActive = screen.id === activeScreen.id;
                         return (
                             <button
@@ -49,7 +245,7 @@ const PhoneMockupShowcase: React.FC<PhoneMockupShowcaseProps> = ({
                                 type="button"
                                 role="tab"
                                 aria-selected={isActive}
-                                onClick={() => onSelectScreen(screen.id)}
+                                onClick={() => handleSelectByIndex(index)}
                                 className={`px-3 sm:px-4 py-2 rounded-full text-[11px] sm:text-xs font-semibold transition-all duration-300 cursor-pointer whitespace-nowrap ${
                                     isActive
                                         ? "bg-[#4F46E5] text-white shadow-[0_6px_20px_-4px_rgba(79,70,229,0.75)]"
@@ -63,7 +259,7 @@ const PhoneMockupShowcase: React.FC<PhoneMockupShowcaseProps> = ({
                 </div>
             )}
 
-            {/* Realistic 3D-tilted hardware phone render directly on dark canvas */}
+            {/* Realistic 3D-tilted hardware phone swipeable carousel directly on dark canvas */}
             <div
                 className={`relative flex justify-center items-center w-full ${
                     isSignup
@@ -81,7 +277,7 @@ const PhoneMockupShowcase: React.FC<PhoneMockupShowcaseProps> = ({
                     className="absolute w-[82%] aspect-square rounded-full border border-indigo-400/15 bg-gradient-to-tr from-[#4F46E5]/10 via-transparent to-teal-400/10 pointer-events-none"
                 />
 
-                {/* Tilted Phone Stack + Floating Pop-out UI Chips */}
+                {/* Carousel Viewport + Floating Pop-out UI Chips */}
                 <div
                     className={`relative aspect-[3/4] ${
                         isSignup
@@ -89,51 +285,72 @@ const PhoneMockupShowcase: React.FC<PhoneMockupShowcaseProps> = ({
                             : "w-[276px] sm:w-[320px] lg:w-[345px]"
                     } ${floating ? "animate-float-phone" : ""}`}
                 >
-                    {screens.map((screen) => {
-                        const isActive = screen.id === activeScreen.id;
-                        const hasError = Boolean(failedImages[screen.id]);
+                    {/* Horizontal Scroll-Snap Carousel Track */}
+                    <div
+                        ref={trackRef}
+                        role="region"
+                        aria-roledescription="carousel"
+                        aria-label={
+                            isSignup
+                                ? "Atithi signup screens carousel"
+                                : "Atithi feature screens carousel"
+                        }
+                        onScroll={handleTrackScroll}
+                        onTouchStart={clearProgrammaticLock}
+                        onWheel={clearProgrammaticLock}
+                        onMouseDown={handleMouseDown}
+                        onMouseMove={handleMouseMove}
+                        onMouseUp={finishMouseDrag}
+                        onMouseLeave={finishMouseDrag}
+                        className={`w-full h-full flex overflow-x-auto no-scrollbar touch-pan-x select-none cursor-grab active:cursor-grabbing ${
+                            isDragging
+                                ? "snap-none scroll-auto"
+                                : "snap-x snap-mandatory scroll-smooth"
+                        }`}
+                    >
+                        {screens.map((screen) => {
+                            const hasError = Boolean(failedImages[screen.id]);
 
-                        return (
-                            <div
-                                key={screen.id}
-                                aria-hidden={!isActive}
-                                className={`absolute inset-0 flex items-center justify-center transition-all duration-300 ease-out ${
-                                    isActive
-                                        ? "opacity-100 scale-100 z-10"
-                                        : "opacity-0 scale-[0.96] pointer-events-none z-0"
-                                }`}
-                            >
-                                {hasError ? (
-                                    <div className="flex flex-col items-center justify-center text-center p-6 rounded-3xl border border-white/15 bg-slate-900/90 text-white w-[78%] h-[85%]">
-                                        <div className="w-12 h-12 rounded-2xl bg-[#4F46E5] flex items-center justify-center mb-3 shadow-lg shadow-indigo-500/30">
-                                            <span className="font-bold text-lg">
-                                                A
-                                            </span>
+                            return (
+                                <div
+                                    key={screen.id}
+                                    className="w-full h-full shrink-0 snap-center snap-always flex items-center justify-center"
+                                >
+                                    {hasError ? (
+                                        <div className="flex flex-col items-center justify-center text-center p-6 rounded-3xl border border-white/15 bg-slate-900/90 text-white w-[78%] h-[85%]">
+                                            <div className="w-12 h-12 rounded-2xl bg-[#4F46E5] flex items-center justify-center mb-3 shadow-lg shadow-indigo-500/30">
+                                                <span className="font-bold text-lg">
+                                                    A
+                                                </span>
+                                            </div>
+                                            <p className="font-semibold text-sm">
+                                                {screen.title}
+                                            </p>
+                                            <p className="text-xs text-slate-400 mt-1">
+                                                {screen.caption}
+                                            </p>
                                         </div>
-                                        <p className="font-semibold text-sm">
-                                            {screen.title}
-                                        </p>
-                                        <p className="text-xs text-slate-400 mt-1">
-                                            {screen.caption}
-                                        </p>
-                                    </div>
-                                ) : (
-                                    <img
-                                        src={screen.image}
-                                        alt={screen.alt}
-                                        loading={isSignup ? "eager" : "lazy"}
-                                        onError={() =>
-                                            setFailedImages((prev) => ({
-                                                ...prev,
-                                                [screen.id]: true,
-                                            }))
-                                        }
-                                        className="w-full h-full object-contain drop-shadow-[0_24px_40px_rgba(0,0,0,0.65)] select-none"
-                                    />
-                                )}
-                            </div>
-                        );
-                    })}
+                                    ) : (
+                                        <img
+                                            src={screen.image}
+                                            alt={screen.alt}
+                                            draggable={false}
+                                            loading={
+                                                isSignup ? "eager" : "lazy"
+                                            }
+                                            onError={() =>
+                                                setFailedImages((prev) => ({
+                                                    ...prev,
+                                                    [screen.id]: true,
+                                                }))
+                                            }
+                                            className="w-full h-full object-contain drop-shadow-[0_24px_40px_rgba(0,0,0,0.65)] select-none"
+                                        />
+                                    )}
+                                </div>
+                            );
+                        })}
+                    </div>
 
                     {/* Subtle floating cards popping out along the tilted phone edges */}
                     {activeScreen.floatingBadges && (
@@ -188,15 +405,48 @@ const PhoneMockupShowcase: React.FC<PhoneMockupShowcaseProps> = ({
                 </div>
             </div>
 
-            {/* Caption underneath phone mockup */}
-            <div className="mt-3 text-center max-w-[300px] sm:max-w-[340px]">
-                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-500/20 text-indigo-300 border border-indigo-400/25 mb-1.5">
-                    {activeScreen.badge}
-                </span>
-                <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                    {activeScreen.caption}
-                </p>
-            </div>
+            {/* Carousel Pagination Dots Below Picture */}
+            {screens.length > 1 && (
+                <div
+                    className="flex items-center justify-center gap-1 mt-2 mb-1"
+                    role="group"
+                    aria-label="Slide pagination"
+                >
+                    {screens.map((screen, index) => {
+                        const isActive = screen.id === activeScreen.id;
+                        return (
+                            <button
+                                key={screen.id}
+                                type="button"
+                                onClick={() => handleSelectByIndex(index)}
+                                aria-label={`Slide ${index + 1}: ${screen.tabLabel}`}
+                                aria-pressed={isActive}
+                                className="p-1.5 rounded-full cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
+                            >
+                                <span
+                                    className={`block h-2 rounded-full transition-all duration-300 ${
+                                        isActive
+                                            ? "w-6 bg-gradient-to-r from-[#4F46E5] to-teal-400 shadow-[0_0_12px_rgba(79,70,229,0.75)]"
+                                            : "w-2 bg-white/30 hover:bg-white/60"
+                                    }`}
+                                />
+                            </button>
+                        );
+                    })}
+                </div>
+            )}
+
+            {/* Caption underneath dots */}
+            {showCaption && (
+                <div className="mt-1.5 text-center max-w-[300px] sm:max-w-[340px]">
+                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-500/20 text-indigo-300 border border-indigo-400/25 mb-1.5">
+                        {activeScreen.badge}
+                    </span>
+                    <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                        {activeScreen.caption}
+                    </p>
+                </div>
+            )}
         </div>
     );
 };

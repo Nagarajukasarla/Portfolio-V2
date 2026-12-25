@@ -7,8 +7,8 @@ import phonePropertyImg from "@/assets/images/atithi/atithi-phone-property.png";
 
 // TODO: Paste your MediaFire / direct APK download URL here once uploaded
 export const ATITHI_DOWNLOAD_URL = "";
-export const ATITHI_CONTACT_PHONE_DISPLAY = "9876543210";
-export const ATITHI_CONTACT_PHONE_TEL = "tel:+919876543210";
+export const ATITHI_CONTACT_PHONE_DISPLAY = "7997712658";
+export const ATITHI_CONTACT_PHONE_TEL = "tel:+917997712658";
 
 export interface AtithiScreenItem {
     id: string;
@@ -103,16 +103,15 @@ export const APP_TOUR_SCREENS: AtithiScreenItem[] = [
         id: "residents",
         tabLabel: "Residents",
         shortLabel: "Residents",
-        title: "Residents & Monthly Directory",
-        caption:
-            "Search by name, room, or mobile, filter by All, Active, Due, or Exited, and collect rent or initiate checkout in one tap.",
+        title: "Residents Directory",
+        caption: "Filter residents and collect rent or checkout in 1 tap.",
         badge: "Monthly Mode",
         image: phoneResidentsImg,
         alt: "Atithi Residents directory in tilted realistic phone showing active residents, balances, and Pay and Checkout actions",
         highlights: [
-            "All, Active, Due & Exited instant filters",
-            "Per-resident Paid, Deposit & Due overview",
-            "One-tap Pay & Checkout actions",
+            "All, Active, Due & Exited filters",
+            "Paid, Deposit & Due summary",
+            "1-tap Pay & Checkout",
         ],
         floatingBadges: {
             topRight: { label: "Rent & Dues", value: "One-Tap Pay" },
@@ -123,16 +122,15 @@ export const APP_TOUR_SCREENS: AtithiScreenItem[] = [
         id: "daily",
         tabLabel: "Daily Stays",
         shortLabel: "Daily Stays",
-        title: "Daily Basis Bookings",
-        caption:
-            "Manage short-term guests alongside monthly residents with live In-House, Upcoming, and Total Due counters.",
+        title: "Daily Bookings",
+        caption: "Manage short stays with live occupancy and due totals.",
         badge: "Daily Mode",
         image: phoneDailyStaysImg,
         alt: "Atithi Daily Stays screen in tilted realistic phone showing live in-house metrics and daily guest booking cards",
         highlights: [
-            "Live In-House, Upcoming & Total Due banner",
-            "Check-in and Check-out date tracking",
-            "Fast + Add Booking workflow",
+            "In-House & Due counters",
+            "Check-in & Check-out dates",
+            "Quick + Add Booking",
         ],
         floatingBadges: {
             topRight: { label: "Short Stays", value: "Daily Billing" },
@@ -144,15 +142,14 @@ export const APP_TOUR_SCREENS: AtithiScreenItem[] = [
         tabLabel: "Rooms & Beds",
         shortLabel: "Rooms",
         title: "Floor & Bed Inventory",
-        caption:
-            "Track every room grouped by floor with Available, Partial, and Full bed availability indicators and housekeeping status.",
+        caption: "View rooms by floor with bed and cleaning status.",
         badge: "Bed Map",
         image: phoneRoomsImg,
         alt: "Atithi Rooms and Bed Inventory in tilted realistic phone grouped by floor with available beds per room",
         highlights: [
-            "Floor-by-floor filter tabs (Floor 1, Floor 2...)",
-            "Visual bed count & sharing type labels",
-            "Quick edit & housekeeping status toggles",
+            "Floor-wise filter tabs",
+            "Visual bed availability",
+            "1-tap housekeeping toggle",
         ],
         floatingBadges: {
             topRight: { label: "Bed Inventory", value: "Floor-Wise Map" },
@@ -163,16 +160,15 @@ export const APP_TOUR_SCREENS: AtithiScreenItem[] = [
         id: "property",
         tabLabel: "Property Setup",
         shortLabel: "Settings",
-        title: "Property Profile & Receipt Sync",
-        caption:
-            "Maintain your property name, contact mobile, address, and floor count — synced directly to your registry and invoice receipts.",
+        title: "Property Settings",
+        caption: "Keep hostel info synced to your registry and receipts.",
         badge: "Live Synced",
         image: phonePropertyImg,
         alt: "Atithi Property Profile screen in tilted realistic phone showing hostel contact details synced to registry and invoice receipts",
         highlights: [
-            "Hostel name, phone & full address registry",
-            "Total floors & branch configuration",
-            "Live synced to invoice receipts",
+            "Name, phone & address",
+            "Total floors configuration",
+            "Synced to invoice receipts",
         ],
         floatingBadges: {
             topRight: { label: "Property Registry", value: "Auto-Synced" },
