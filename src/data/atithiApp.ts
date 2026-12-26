@@ -5,8 +5,9 @@ import phoneDailyStaysImg from "@/assets/images/atithi/atithi-phone-daily-stays.
 import phoneRoomsImg from "@/assets/images/atithi/atithi-phone-rooms.png";
 import phonePropertyImg from "@/assets/images/atithi/atithi-phone-property.png";
 
-// TODO: Paste your MediaFire / direct APK download URL here once uploaded
-export const ATITHI_DOWNLOAD_URL = "";
+// TODO: Paste your GitHub Releases direct APK download URL once published (repo must be public), e.g.:
+// "https://github.com/Nagarajukasarla/atithi-releases/releases/latest/download/Atithi.apk"
+export const ATITHI_DOWNLOAD_URL ="https://github.com/Nagarajukasarla/atithi-releases/releases/latest/download/Atithi.apk";
 export const ATITHI_CONTACT_PHONE_DISPLAY = "7997712658";
 export const ATITHI_CONTACT_PHONE_TEL = "tel:+917997712658";
 

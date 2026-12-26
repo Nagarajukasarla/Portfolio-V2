@@ -117,7 +117,11 @@ const DownloadCtaButton: React.FC<DownloadCtaButtonProps> = ({
     compact = false,
     fullWidthOnMobile = true,
 }) => {
-    const hasDownloadUrl = ATITHI_DOWNLOAD_URL.trim().length > 0;
+    const trimmedDownloadUrl = ATITHI_DOWNLOAD_URL.trim();
+    const hasDownloadUrl = trimmedDownloadUrl.length > 0;
+    const isDirectApkDownload =
+        trimmedDownloadUrl.startsWith("/") ||
+        /\.apk(\?.*)?$/i.test(trimmedDownloadUrl);
     const sizeClasses = compact
         ? "min-h-[44px] px-4 py-2 text-sm"
         : "min-h-[54px] px-7 py-3.5 text-base";
@@ -151,9 +155,10 @@ const DownloadCtaButton: React.FC<DownloadCtaButtonProps> = ({
     if (hasDownloadUrl) {
         return (
             <a
-                href={ATITHI_DOWNLOAD_URL}
-                target="_blank"
-                rel="noopener noreferrer"
+                href={trimmedDownloadUrl}
+                download={isDirectApkDownload ? "Atithi-App.apk" : undefined}
+                target={isDirectApkDownload ? undefined : "_blank"}
+                rel={isDirectApkDownload ? undefined : "noopener noreferrer"}
                 className={sharedClasses}
             >
                 {content}
