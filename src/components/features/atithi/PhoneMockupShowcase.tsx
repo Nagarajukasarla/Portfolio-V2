@@ -277,6 +277,12 @@ const PhoneMockupShowcase: React.FC<PhoneMockupShowcaseProps> = ({
                     className="absolute w-[82%] aspect-square rounded-full border border-indigo-400/15 bg-gradient-to-tr from-[#4F46E5]/10 via-transparent to-teal-400/10 pointer-events-none"
                 />
 
+                {/* Soft non-clipping ground shadow beneath tilted phone */}
+                <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute bottom-1 left-1/2 -translate-x-1/2 w-[58%] h-9 rounded-full bg-black/60 blur-xl"
+                />
+
                 {/* Carousel Viewport + Floating Pop-out UI Chips */}
                 <div
                     className={`relative aspect-[3/4] ${
@@ -285,7 +291,7 @@ const PhoneMockupShowcase: React.FC<PhoneMockupShowcaseProps> = ({
                             : "w-[276px] sm:w-[320px] lg:w-[345px]"
                     } ${floating ? "animate-float-phone" : ""}`}
                 >
-                    {/* Horizontal Scroll-Snap Carousel Track */}
+                    {/* Horizontal Scroll-Snap Carousel Track (vertical swipes always scroll the parent page) */}
                     <div
                         ref={trackRef}
                         role="region"
@@ -302,10 +308,11 @@ const PhoneMockupShowcase: React.FC<PhoneMockupShowcaseProps> = ({
                         onMouseMove={handleMouseMove}
                         onMouseUp={finishMouseDrag}
                         onMouseLeave={finishMouseDrag}
-                        className={`w-full h-full flex overflow-x-auto no-scrollbar touch-pan-x select-none cursor-grab active:cursor-grabbing ${
+                        style={{ touchAction: "pan-x pan-y pinch-zoom" }}
+                        className={`w-full h-full flex overflow-x-auto overflow-y-hidden overscroll-y-auto no-scrollbar select-none cursor-grab active:cursor-grabbing ${
                             isDragging
-                                ? "snap-none scroll-auto"
-                                : "snap-x snap-mandatory scroll-smooth"
+                                ? "snap-none"
+                                : "snap-x snap-mandatory"
                         }`}
                     >
                         {screens.map((screen) => {
@@ -344,7 +351,7 @@ const PhoneMockupShowcase: React.FC<PhoneMockupShowcaseProps> = ({
                                                     [screen.id]: true,
                                                 }))
                                             }
-                                            className="w-full h-full object-contain drop-shadow-[0_24px_40px_rgba(0,0,0,0.65)] select-none"
+                                            className="w-full h-full object-contain select-none"
                                         />
                                     )}
                                 </div>

@@ -488,54 +488,100 @@ const AtithiApp: React.FC = () => {
                     </div>
                 </section>
 
-                {/* C. "Start in 3 Easy Steps" Strip */}
+                {/* F. Transparent Plans Card Strip */}
                 <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
                     <RevealItem>
-                        <div className="mb-8">
-                            <span className="text-xs font-semibold uppercase tracking-widest text-indigo-300">
-                                Quick Start
+                        <div className="text-center max-w-2xl mx-auto mb-8 sm:mb-10">
+                            <span className="text-xs font-semibold uppercase tracking-widest text-teal-300">
+                                Simple Pricing
                             </span>
-                            <h2 className="text-2xl sm:text-3xl font-bold text-white mt-1">
-                                Start in 3 Easy Steps
+                            <h2 className="text-2xl sm:text-4xl font-bold text-white mt-1">
+                                Transparent Plans for Every Property Size
                             </h2>
+                            <p className="text-sm sm:text-base text-slate-300 mt-2">
+                                Download the app first, set up your hostel, and
+                                call{" "}
+                                <a
+                                    href={ATITHI_CONTACT_PHONE_TEL}
+                                    className="text-teal-300 font-semibold hover:underline"
+                                >
+                                    {ATITHI_CONTACT_PHONE_DISPLAY}
+                                </a>{" "}
+                                for quick activation.
+                            </p>
                         </div>
                     </RevealItem>
 
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
-                        {ATITHI_ONBOARDING_STEPS.map((item, index) => (
-                            <RevealItem key={item.step} delayMs={index * 90}>
-                                <div className="service-card rounded-2xl p-5 sm:p-6 h-full transition-all duration-300 hover:border-indigo-400/40">
-                                    <div className="flex items-center justify-between mb-3">
-                                        <span className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-[#4F46E5]/20 border border-indigo-400/30 text-indigo-300 font-bold text-sm">
-                                            {item.step}
-                                        </span>
-                                        <span className="title-and-tag-text tag-style text-[11px] font-semibold px-2.5 py-1 rounded-full">
-                                            {item.subtitle}
-                                        </span>
-                                    </div>
-                                    <h3 className="text-lg font-bold text-white mb-1.5">
-                                        {item.step === "03" ? (
-                                            <>
-                                                Call{" "}
-                                                <a
-                                                    href={
-                                                        ATITHI_CONTACT_PHONE_TEL
-                                                    }
-                                                    className="text-teal-300 hover:underline"
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6 items-stretch">
+                        {ATITHI_PLANS.map((plan, index) => (
+                            <RevealItem
+                                key={plan.id}
+                                delayMs={index * 90}
+                                className="h-full"
+                            >
+                                <div
+                                    className={`relative rounded-2xl p-6 h-full flex flex-col justify-between transition-all duration-300 ${
+                                        plan.highlighted
+                                            ? "bg-gradient-to-b from-[#4F46E5]/20 via-[#0f1624]/90 to-emerald-500/10 border border-indigo-400/50 shadow-[0_0_40px_-12px_rgba(79,70,229,0.55)]"
+                                            : "service-card hover:border-indigo-400/35"
+                                    }`}
+                                >
+                                    <div>
+                                        <div className="flex items-center justify-between gap-2 mb-3">
+                                            <h3 className="text-lg font-bold text-white">
+                                                {plan.name}
+                                            </h3>
+                                            {plan.badge && (
+                                                <span
+                                                    className={`text-[11px] font-semibold px-2.5 py-1 rounded-full shrink-0 ${
+                                                        plan.highlighted
+                                                            ? "bg-emerald-400/20 text-emerald-300 border border-emerald-400/35"
+                                                            : "bg-indigo-400/20 text-indigo-300 border border-indigo-400/30"
+                                                    }`}
                                                 >
-                                                    {
-                                                        ATITHI_CONTACT_PHONE_DISPLAY
-                                                    }
-                                                </a>{" "}
-                                                or Submit Plan
-                                            </>
-                                        ) : (
-                                            item.title
-                                        )}
-                                    </h3>
-                                    <p className="text-sm text-slate-300 leading-relaxed">
-                                        {item.description}
-                                    </p>
+                                                    {plan.badge}
+                                                </span>
+                                            )}
+                                        </div>
+
+                                        <div className="flex items-baseline gap-1.5 mb-1">
+                                            <span className="text-3xl font-bold text-white">
+                                                {plan.price}
+                                            </span>
+                                            <span className="text-sm text-slate-400">
+                                                {plan.period}
+                                            </span>
+                                        </div>
+                                        <p className="text-xs sm:text-sm font-medium text-teal-300 mb-5">
+                                            {plan.capacity}
+                                        </p>
+
+                                        <ul className="space-y-2.5 mb-6">
+                                            {plan.features.map((feat) => (
+                                                <li
+                                                    key={feat}
+                                                    className="flex items-start gap-2 text-xs sm:text-sm text-slate-200"
+                                                >
+                                                    <span className="mt-1 w-1.5 h-1.5 rounded-full bg-teal-400 shrink-0" />
+                                                    <span>{feat}</span>
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    </div>
+
+                                    <a
+                                        href={ATITHI_CONTACT_PHONE_TEL}
+                                        className={`inline-flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-full text-sm font-semibold transition-colors ${
+                                            plan.highlighted
+                                                ? "bg-[#4F46E5] hover:bg-indigo-500 text-white shadow-lg shadow-indigo-500/30"
+                                                : "bg-white/[0.06] hover:bg-white/[0.12] text-white border border-white/10"
+                                        }`}
+                                    >
+                                        <PhoneIcon className="w-4 h-4" />
+                                        <span>
+                                            Call {ATITHI_CONTACT_PHONE_DISPLAY}
+                                        </span>
+                                    </a>
                                 </div>
                             </RevealItem>
                         ))}
@@ -644,105 +690,60 @@ const AtithiApp: React.FC = () => {
                     </RevealItem>
                 </section>
 
-                {/* F. Transparent Plans Card Strip */}
+                {/* C. "Start in 3 Easy Steps" Strip */}
                 <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
                     <RevealItem>
-                        <div className="text-center max-w-2xl mx-auto mb-8 sm:mb-10">
-                            <span className="text-xs font-semibold uppercase tracking-widest text-teal-300">
-                                Simple Pricing
+                        <div className="mb-8">
+                            <span className="text-xs font-semibold uppercase tracking-widest text-indigo-300">
+                                Quick Start
                             </span>
-                            <h2 className="text-2xl sm:text-4xl font-bold text-white mt-1">
-                                Transparent Plans for Every Property Size
+                            <h2 className="text-2xl sm:text-3xl font-bold text-white mt-1">
+                                Start in 3 Easy Steps
                             </h2>
-                            <p className="text-sm sm:text-base text-slate-300 mt-2">
-                                Download the app first, set up your hostel, and
-                                call{" "}
-                                <a
-                                    href={ATITHI_CONTACT_PHONE_TEL}
-                                    className="text-teal-300 font-semibold hover:underline"
-                                >
-                                    {ATITHI_CONTACT_PHONE_DISPLAY}
-                                </a>{" "}
-                                for quick activation.
-                            </p>
                         </div>
                     </RevealItem>
 
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6 items-stretch">
-                        {ATITHI_PLANS.map((plan, index) => (
-                            <RevealItem
-                                key={plan.id}
-                                delayMs={index * 90}
-                                className="h-full"
-                            >
-                                <div
-                                    className={`relative rounded-2xl p-6 h-full flex flex-col justify-between transition-all duration-300 ${
-                                        plan.highlighted
-                                            ? "bg-gradient-to-b from-[#4F46E5]/20 via-[#0f1624]/90 to-emerald-500/10 border border-indigo-400/50 shadow-[0_0_40px_-12px_rgba(79,70,229,0.55)]"
-                                            : "service-card hover:border-indigo-400/35"
-                                    }`}
-                                >
-                                    <div>
-                                        <div className="flex items-center justify-between gap-2 mb-3">
-                                            <h3 className="text-lg font-bold text-white">
-                                                {plan.name}
-                                            </h3>
-                                            {plan.badge && (
-                                                <span
-                                                    className={`text-[11px] font-semibold px-2.5 py-1 rounded-full shrink-0 ${
-                                                        plan.highlighted
-                                                            ? "bg-emerald-400/20 text-emerald-300 border border-emerald-400/35"
-                                                            : "bg-indigo-400/20 text-indigo-300 border border-indigo-400/30"
-                                                    }`}
-                                                >
-                                                    {plan.badge}
-                                                </span>
-                                            )}
-                                        </div>
-
-                                        <div className="flex items-baseline gap-1.5 mb-1">
-                                            <span className="text-3xl font-bold text-white">
-                                                {plan.price}
-                                            </span>
-                                            <span className="text-sm text-slate-400">
-                                                {plan.period}
-                                            </span>
-                                        </div>
-                                        <p className="text-xs sm:text-sm font-medium text-teal-300 mb-5">
-                                            {plan.capacity}
-                                        </p>
-
-                                        <ul className="space-y-2.5 mb-6">
-                                            {plan.features.map((feat) => (
-                                                <li
-                                                    key={feat}
-                                                    className="flex items-start gap-2 text-xs sm:text-sm text-slate-200"
-                                                >
-                                                    <span className="mt-1 w-1.5 h-1.5 rounded-full bg-teal-400 shrink-0" />
-                                                    <span>{feat}</span>
-                                                </li>
-                                            ))}
-                                        </ul>
-                                    </div>
-
-                                    <a
-                                        href={ATITHI_CONTACT_PHONE_TEL}
-                                        className={`inline-flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-full text-sm font-semibold transition-colors ${
-                                            plan.highlighted
-                                                ? "bg-[#4F46E5] hover:bg-indigo-500 text-white shadow-lg shadow-indigo-500/30"
-                                                : "bg-white/[0.06] hover:bg-white/[0.12] text-white border border-white/10"
-                                        }`}
-                                    >
-                                        <PhoneIcon className="w-4 h-4" />
-                                        <span>
-                                            Call {ATITHI_CONTACT_PHONE_DISPLAY}
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
+                        {ATITHI_ONBOARDING_STEPS.map((item, index) => (
+                            <RevealItem key={item.step} delayMs={index * 90}>
+                                <div className="service-card rounded-2xl p-5 sm:p-6 h-full transition-all duration-300 hover:border-indigo-400/40">
+                                    <div className="flex items-center justify-between mb-3">
+                                        <span className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-[#4F46E5]/20 border border-indigo-400/30 text-indigo-300 font-bold text-sm">
+                                            {item.step}
                                         </span>
-                                    </a>
+                                        <span className="title-and-tag-text tag-style text-[11px] font-semibold px-2.5 py-1 rounded-full">
+                                            {item.subtitle}
+                                        </span>
+                                    </div>
+                                    <h3 className="text-lg font-bold text-white mb-1.5">
+                                        {item.step === "03" ? (
+                                            <>
+                                                Call{" "}
+                                                <a
+                                                    href={
+                                                        ATITHI_CONTACT_PHONE_TEL
+                                                    }
+                                                    className="text-teal-300 hover:underline"
+                                                >
+                                                    {
+                                                        ATITHI_CONTACT_PHONE_DISPLAY
+                                                    }
+                                                </a>{" "}
+                                                or Submit Plan
+                                            </>
+                                        ) : (
+                                            item.title
+                                        )}
+                                    </h3>
+                                    <p className="text-sm text-slate-300 leading-relaxed">
+                                        {item.description}
+                                    </p>
                                 </div>
                             </RevealItem>
                         ))}
                     </div>
                 </section>
+
 
                 {/* G. Bottom Conversion CTA Banner */}
                 <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-10">
